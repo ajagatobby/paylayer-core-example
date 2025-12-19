@@ -1,24 +1,24 @@
-# PayLayer Express Examples
+# 💳 PayLayer Express Examples
 
 > A comprehensive Express.js application demonstrating how to use the PayLayer SDK for processing payments, managing subscriptions, and handling webhooks.
 
 ---
 
-## Table of Contents
+## 📑 Table of Contents
 
-- [Project Structure](#project-structure)
-- [Architecture](#architecture)
-- [Setup](#setup)
-- [Available Endpoints](#available-endpoints)
-- [Service Layer](#service-layer)
-- [Webhook Configuration](#webhook-configuration)
-- [Testing](#testing)
-- [Development](#development)
-- [Notes](#notes)
+- [📁 Project Structure](#project-structure)
+- [🏗️ Architecture](#architecture)
+- [⚙️ Setup](#setup)
+- [🌐 Available Endpoints](#available-endpoints)
+- [🔧 Service Layer](#service-layer)
+- [🔔 Webhook Configuration](#webhook-configuration)
+- [🧪 Testing](#testing)
+- [💻 Development](#development)
+- [📝 Notes](#notes)
 
 ---
 
-## Project Structure
+## 📁 Project Structure
 
 The project uses a clean service layer architecture:
 
@@ -34,7 +34,7 @@ src/
 
 ---
 
-## Architecture
+## 🏗️ Architecture
 
 ### Overview
 
@@ -47,20 +47,20 @@ This application follows a layered architecture pattern:
 
 ### Service Components
 
-- **`PaymentService`** — Handles all payment operations (charge, subscribe, checkout, portal, subscription management)
-- **`WebhookService`** — Handles webhook processing and event handler registration
+- **`PaymentService`** 💰 — Handles all payment operations (charge, subscribe, checkout, portal, subscription management)
+- **`WebhookService`** 🔔 — Handles webhook processing and event handler registration
 
 ---
 
-## Setup
+## ⚙️ Setup
 
-### Step 1: Install Dependencies
+### Step 1: 📦 Install Dependencies
 
 ```bash
 npm install
 ```
 
-### Step 2: Configure Environment Variables
+### Step 2: 🔐 Configure Environment Variables
 
 ```bash
 cp .env.example .env
@@ -69,15 +69,15 @@ cp .env.example .env
 Edit `.env` and set your payment provider credentials:
 
 - Set `PAYLAYER_PROVIDER` to your provider:
-  - `stripe`
-  - `paddle`
-  - `paypal`
-  - `lemonsqueezy`
-  - `polar`
-  - `mock` (for testing)
+  - `stripe` 💳
+  - `paddle` 🚣
+  - `paypal` 🔵
+  - `lemonsqueezy` 🍋
+  - `polar` ❄️
+  - `mock` 🧪 (for testing)
 - Add provider-specific API keys and webhook secrets
 
-### Step 3: Run the Development Server
+### Step 3: 🚀 Run the Development Server
 
 ```bash
 npm run dev
@@ -87,9 +87,9 @@ The server will start on `http://localhost:9000` (or the port specified in the `
 
 ---
 
-## Available Endpoints
+## 🌐 Available Endpoints
 
-### Health Check
+### 💚 Health Check
 
 | Method | Endpoint  | Description                    |
 | ------ | --------- | ------------------------------ |
@@ -103,7 +103,7 @@ curl http://localhost:9000/health
 
 ---
 
-### Webhooks
+### 🔔 Webhooks
 
 | Method | Endpoint                    | Description                            |
 | ------ | --------------------------- | -------------------------------------- |
@@ -111,9 +111,9 @@ curl http://localhost:9000/health
 
 ---
 
-### Payment Endpoints
+### 💳 Payment Endpoints
 
-#### One-Time Payments
+#### 💰 One-Time Payments
 
 **`POST /api/v1/charge`**
 
@@ -149,7 +149,7 @@ Create a one-time payment charge.
 
 ---
 
-#### Subscriptions
+#### 🔄 Subscriptions
 
 **`POST /api/v1/subscriptions`**
 
@@ -181,15 +181,15 @@ Create a new subscription.
 
 **Subscription Management Endpoints:**
 
-| Method | Endpoint                           | Description                  |
-| ------ | ---------------------------------- | ---------------------------- |
-| `POST` | `/api/v1/subscriptions/:id/cancel` | Cancel a subscription        |
-| `POST` | `/api/v1/subscriptions/:id/pause`  | Pause a subscription         |
-| `POST` | `/api/v1/subscriptions/:id/resume` | Resume a paused subscription |
+| Method | Endpoint                           | Description                     |
+| ------ | ---------------------------------- | ------------------------------- |
+| `POST` | `/api/v1/subscriptions/:id/cancel` | ❌ Cancel a subscription        |
+| `POST` | `/api/v1/subscriptions/:id/pause`  | ⏸️ Pause a subscription         |
+| `POST` | `/api/v1/subscriptions/:id/resume` | ▶️ Resume a paused subscription |
 
 ---
 
-#### Checkout Sessions
+#### 🛒 Checkout Sessions
 
 **`POST /api/v1/checkout`**
 
@@ -221,7 +221,7 @@ Create a checkout session (payment link).
 
 ---
 
-#### Billing Portal
+#### 🏢 Billing Portal
 
 **`POST /api/v1/portal`**
 
@@ -243,9 +243,9 @@ Generate a billing portal URL for customer self-service.
 
 ---
 
-## Service Layer
+## 🔧 Service Layer
 
-### PaymentService
+### 💰 PaymentService
 
 The `PaymentService` class wraps the PayLayer SDK and provides a clean interface for payment operations.
 
@@ -276,17 +276,17 @@ const portalUrl = await paymentService.portal("customer@example.com");
 
 **Available Methods:**
 
-- `charge()` — Create a one-time payment
-- `subscribe()` — Create a subscription
-- `checkout()` — Create a checkout session
-- `portal()` — Generate billing portal URL
-- `cancelSubscription()` — Cancel a subscription
-- `pauseSubscription()` — Pause a subscription
-- `resumeSubscription()` — Resume a paused subscription
+- `charge()` 💳 — Create a one-time payment
+- `subscribe()` 🔄 — Create a subscription
+- `checkout()` 🛒 — Create a checkout session
+- `portal()` 🏢 — Generate billing portal URL
+- `cancelSubscription()` ❌ — Cancel a subscription
+- `pauseSubscription()` ⏸️ — Pause a subscription
+- `resumeSubscription()` ▶️ — Resume a paused subscription
 
 ---
 
-### WebhookService
+### 🔔 WebhookService
 
 The `WebhookService` class handles webhook processing and registers event handlers.
 
@@ -306,28 +306,28 @@ const result = await webhookService.processWebhook(req);
 
 **Registered Event Handlers:**
 
-| Handler                   | Event                    | Description                       |
-| ------------------------- | ------------------------ | --------------------------------- |
-| `onPaymentSuccess`        | `payment.success`        | Handles successful payments       |
-| `onPaymentFailed`         | `payment.failed`         | Handles failed payments           |
-| `onSubscriptionCreated`   | `subscription.created`   | Handles subscription creation     |
-| `onSubscriptionUpdated`   | `subscription.updated`   | Handles subscription updates      |
-| `onSubscriptionDeleted`   | `subscription.deleted`   | Handles subscription deletion     |
-| `onSubscriptionCancelled` | `subscription.cancelled` | Handles subscription cancellation |
-| `onSubscriptionPaused`    | `subscription.paused`    | Handles subscription pauses       |
-| `onSubscriptionResumed`   | `subscription.resumed`   | Handles subscription resumption   |
+| Handler                   | Event                    | Description                          |
+| ------------------------- | ------------------------ | ------------------------------------ |
+| `onPaymentSuccess`        | `payment.success`        | ✅ Handles successful payments       |
+| `onPaymentFailed`         | `payment.failed`         | ❌ Handles failed payments           |
+| `onSubscriptionCreated`   | `subscription.created`   | 🆕 Handles subscription creation     |
+| `onSubscriptionUpdated`   | `subscription.updated`   | 🔄 Handles subscription updates      |
+| `onSubscriptionDeleted`   | `subscription.deleted`   | 🗑️ Handles subscription deletion     |
+| `onSubscriptionCancelled` | `subscription.cancelled` | ❌ Handles subscription cancellation |
+| `onSubscriptionPaused`    | `subscription.paused`    | ⏸️ Handles subscription pauses       |
+| `onSubscriptionResumed`   | `subscription.resumed`   | ▶️ Handles subscription resumption   |
 
-> **Note:** All event handlers log to the console by default. You can modify `webhook.service.ts` to add your own business logic (database updates, email notifications, etc.).
+> **💡 Note:** All event handlers log to the console by default. You can modify `webhook.service.ts` to add your own business logic (database updates, email notifications, etc.).
 
 ---
 
-## Webhook Configuration
+## 🔔 Webhook Configuration
 
-### Step 1: Event Handler Registration
+### Step 1: ✅ Event Handler Registration
 
 Event handlers are registered automatically when the server starts (see `src/index.ts`). No additional configuration is required.
 
-### Step 2: Configure Webhook URL in Provider Dashboard
+### Step 2: ⚙️ Configure Webhook URL in Provider Dashboard
 
 Configure the following webhook URL in your payment provider dashboard:
 
@@ -337,13 +337,13 @@ https://yourdomain.com/api/v1/webhooks/paylayer
 
 **Supported Providers:**
 
-- **Stripe** — Dashboard → Developers → Webhooks
-- **Paddle** — Dashboard → Developer Tools → Notifications
-- **PayPal** — Dashboard → Apps & Credentials → Webhooks
-- **Lemon Squeezy** — Dashboard → Settings → Webhooks
-- **Polar** — Dashboard → Settings → Webhooks
+- **Stripe** 💳 — Dashboard → Developers → Webhooks
+- **Paddle** 🚣 — Dashboard → Developer Tools → Notifications
+- **PayPal** 🔵 — Dashboard → Apps & Credentials → Webhooks
+- **Lemon Squeezy** 🍋 — Dashboard → Settings → Webhooks
+- **Polar** ❄️ — Dashboard → Settings → Webhooks
 
-### Step 3: Local Development Setup
+### Step 3: 🛠️ Local Development Setup
 
 For local development, use a tool like [ngrok](https://ngrok.com/) to expose your local server:
 
@@ -359,17 +359,17 @@ https://your-ngrok-url.ngrok.io/api/v1/webhooks/paylayer
 
 ---
 
-## Testing
+## 🧪 Testing
 
 ### Using cURL
 
-#### Health Check
+#### 💚 Health Check
 
 ```bash
 curl http://localhost:9000/health
 ```
 
-#### Create a Charge
+#### 💳 Create a Charge
 
 ```bash
 curl -X POST http://localhost:9000/api/v1/charge \
@@ -381,7 +381,7 @@ curl -X POST http://localhost:9000/api/v1/charge \
   }'
 ```
 
-#### Create a Subscription
+#### 🔄 Create a Subscription
 
 ```bash
 curl -X POST http://localhost:9000/api/v1/subscriptions \
@@ -393,7 +393,7 @@ curl -X POST http://localhost:9000/api/v1/subscriptions \
   }'
 ```
 
-#### Create a Checkout Session
+#### 🛒 Create a Checkout Session
 
 ```bash
 curl -X POST http://localhost:9000/api/v1/checkout \
@@ -407,7 +407,7 @@ curl -X POST http://localhost:9000/api/v1/checkout \
   }'
 ```
 
-#### Generate Billing Portal URL
+#### 🏢 Generate Billing Portal URL
 
 ```bash
 curl -X POST http://localhost:9000/api/v1/portal \
@@ -417,19 +417,19 @@ curl -X POST http://localhost:9000/api/v1/portal \
   }'
 ```
 
-#### Cancel a Subscription
+#### ❌ Cancel a Subscription
 
 ```bash
 curl -X POST http://localhost:9000/api/v1/subscriptions/sub_1234567890/cancel
 ```
 
-#### Pause a Subscription
+#### ⏸️ Pause a Subscription
 
 ```bash
 curl -X POST http://localhost:9000/api/v1/subscriptions/sub_1234567890/pause
 ```
 
-#### Resume a Subscription
+#### ▶️ Resume a Subscription
 
 ```bash
 curl -X POST http://localhost:9000/api/v1/subscriptions/sub_1234567890/resume
@@ -437,48 +437,48 @@ curl -X POST http://localhost:9000/api/v1/subscriptions/sub_1234567890/resume
 
 ---
 
-## Development
+## 💻 Development
 
-### Available Scripts
+### 📜 Available Scripts
 
-| Command         | Description                              |
-| --------------- | ---------------------------------------- |
-| `npm run dev`   | Start development server with hot reload |
-| `npm run build` | Build the application for production     |
-| `npm start`     | Start the production server              |
+| Command         | Description                                 |
+| --------------- | ------------------------------------------- |
+| `npm run dev`   | 🚀 Start development server with hot reload |
+| `npm run build` | 🏗️ Build the application for production     |
+| `npm start`     | 🎯 Start the production server              |
 
 ### Development Workflow
 
-1. **Development Mode** (with hot reload):
+1. **🚀 Development Mode** (with hot reload):
 
    ```bash
    npm run dev
    ```
 
-2. **Build for Production**:
+2. **🏗️ Build for Production**:
 
    ```bash
    npm run build
    ```
 
-3. **Run Production Build**:
+3. **🎯 Run Production Build**:
    ```bash
    npm start
    ```
 
 ---
 
-## Notes
+## 📝 Notes
 
-### Important Information
+### ⚠️ Important Information
 
-- **Webhook Signature Verification** — The webhook endpoint uses raw body parsing for signature verification
-- **Event Handler Registration** — Event handlers are registered automatically when the server starts
-- **Debugging** — All webhook events are logged to the console for debugging purposes
-- **Mock Provider** — The mock provider is useful for testing without real payment credentials
-- **Port Configuration** — Default port is `9000`, configurable via `PORT` environment variable
+- **🔐 Webhook Signature Verification** — The webhook endpoint uses raw body parsing for signature verification
+- **✅ Event Handler Registration** — Event handlers are registered automatically when the server starts
+- **🐛 Debugging** — All webhook events are logged to the console for debugging purposes
+- **🧪 Mock Provider** — The mock provider is useful for testing without real payment credentials
+- **🔌 Port Configuration** — Default port is `9000`, configurable via `PORT` environment variable
 
-### Environment Variables
+### 🔑 Environment Variables
 
 Make sure to set the following environment variables in your `.env` file:
 
@@ -488,6 +488,6 @@ Make sure to set the following environment variables in your `.env` file:
 
 ---
 
-## License
+## 📄 License
 
 This example application is part of the PayLayer SDK examples.
