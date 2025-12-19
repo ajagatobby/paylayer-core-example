@@ -1,6 +1,22 @@
 # PayLayer Express Examples
 
-This Express application demonstrates how to use the PayLayer SDK for processing payments, managing subscriptions, and handling webhooks.
+> A comprehensive Express.js application demonstrating how to use the PayLayer SDK for processing payments, managing subscriptions, and handling webhooks.
+
+---
+
+## Table of Contents
+
+- [Project Structure](#project-structure)
+- [Architecture](#architecture)
+- [Setup](#setup)
+- [Available Endpoints](#available-endpoints)
+- [Service Layer](#service-layer)
+- [Webhook Configuration](#webhook-configuration)
+- [Testing](#testing)
+- [Development](#development)
+- [Notes](#notes)
+
+---
 
 ## Project Structure
 
@@ -16,125 +32,224 @@ src/
     └── webhook.service.ts   # Webhook service with event handlers
 ```
 
-### Architecture
+---
 
-- **Routes** (`src/routes/`) - Express route handlers that handle HTTP requests
-- **Services** (`src/services/`) - Business logic layer that wraps the PayLayer SDK
-  - `PaymentService` - Handles all payment operations (charge, subscribe, checkout, portal, subscription management)
-  - `WebhookService` - Handles webhook processing and event handler registration
+## Architecture
+
+### Overview
+
+This application follows a layered architecture pattern:
+
+| Layer        | Location        | Responsibility                                   |
+| ------------ | --------------- | ------------------------------------------------ |
+| **Routes**   | `src/routes/`   | Express route handlers that handle HTTP requests |
+| **Services** | `src/services/` | Business logic layer that wraps the PayLayer SDK |
+
+### Service Components
+
+- **`PaymentService`** — Handles all payment operations (charge, subscribe, checkout, portal, subscription management)
+- **`WebhookService`** — Handles webhook processing and event handler registration
+
+---
 
 ## Setup
 
-1. **Install dependencies:**
+### Step 1: Install Dependencies
 
-   ```bash
-   npm install
-   ```
+```bash
+npm install
+```
 
-2. **Configure environment variables:**
+### Step 2: Configure Environment Variables
 
-   ```bash
-   cp .env.example .env
-   ```
+```bash
+cp .env.example .env
+```
 
-   Edit `.env` and set your payment provider credentials:
-   - Set `PAYLAYER_PROVIDER` to your provider (stripe, paddle, paypal, lemonsqueezy, polar, or mock)
-   - Add provider-specific API keys and webhook secrets
+Edit `.env` and set your payment provider credentials:
 
-3. **Run the development server:**
+- Set `PAYLAYER_PROVIDER` to your provider:
+  - `stripe`
+  - `paddle`
+  - `paypal`
+  - `lemonsqueezy`
+  - `polar`
+  - `mock` (for testing)
+- Add provider-specific API keys and webhook secrets
 
-   ```bash
-   npm run dev
-   ```
+### Step 3: Run the Development Server
 
-   The server will start on `http://localhost:9000` (or the port specified in `PORT` environment variable)
+```bash
+npm run dev
+```
+
+The server will start on `http://localhost:9000` (or the port specified in the `PORT` environment variable).
+
+---
 
 ## Available Endpoints
 
 ### Health Check
 
-- `GET /health` - Check if the server is running
+| Method | Endpoint  | Description                    |
+| ------ | --------- | ------------------------------ |
+| `GET`  | `/health` | Check if the server is running |
+
+**Example Request:**
+
+```bash
+curl http://localhost:9000/health
+```
+
+---
 
 ### Webhooks
 
-- `POST /api/v1/webhooks/paylayer` - Webhook endpoint for payment providers
+| Method | Endpoint                    | Description                            |
+| ------ | --------------------------- | -------------------------------------- |
+| `POST` | `/api/v1/webhooks/paylayer` | Webhook endpoint for payment providers |
+
+---
 
 ### Payment Endpoints
 
 #### One-Time Payments
 
-- `POST /api/v1/charge` - Create a one-time payment charge
+**`POST /api/v1/charge`**
 
-  **Request Body:**
+Create a one-time payment charge.
 
-  ```json
-  {
-    "amount": 29.99,
-    "currency": "USD",
-    "email": "customer@example.com",
-    "priceId": "optional_price_id",
-    "productId": "optional_product_id",
-    "successUrl": "https://yourapp.com/success",
-    "cancelUrl": "https://yourapp.com/cancel",
-    "metadata": {}
-  }
-  ```
+**Request Body:**
+
+```json
+{
+  "amount": 29.99,
+  "currency": "USD",
+  "email": "customer@example.com",
+  "priceId": "optional_price_id",
+  "productId": "optional_product_id",
+  "successUrl": "https://yourapp.com/success",
+  "cancelUrl": "https://yourapp.com/cancel",
+  "metadata": {}
+}
+```
+
+**Parameters:**
+
+| Parameter    | Type     | Required | Description                           |
+| ------------ | -------- | -------- | ------------------------------------- |
+| `amount`     | `number` | Yes      | Payment amount                        |
+| `currency`   | `string` | Yes      | Currency code (e.g., "USD", "EUR")    |
+| `email`      | `string` | Yes      | Customer email address                |
+| `priceId`    | `string` | No       | Optional price ID from provider       |
+| `productId`  | `string` | No       | Optional product ID from provider     |
+| `successUrl` | `string` | No       | Redirect URL after successful payment |
+| `cancelUrl`  | `string` | No       | Redirect URL if payment is cancelled  |
+| `metadata`   | `object` | No       | Additional metadata object            |
+
+---
 
 #### Subscriptions
 
-- `POST /api/v1/subscriptions` - Create a subscription
+**`POST /api/v1/subscriptions`**
 
-  **Request Body:**
+Create a new subscription.
 
-  ```json
-  {
-    "plan": "pro-monthly",
-    "currency": "USD",
-    "email": "customer@example.com",
-    "successUrl": "https://yourapp.com/success",
-    "cancelUrl": "https://yourapp.com/cancel",
-    "metadata": {}
-  }
-  ```
+**Request Body:**
 
-- `POST /api/v1/subscriptions/:id/cancel` - Cancel a subscription
-- `POST /api/v1/subscriptions/:id/pause` - Pause a subscription
-- `POST /api/v1/subscriptions/:id/resume` - Resume a paused subscription
+```json
+{
+  "plan": "pro-monthly",
+  "currency": "USD",
+  "email": "customer@example.com",
+  "successUrl": "https://yourapp.com/success",
+  "cancelUrl": "https://yourapp.com/cancel",
+  "metadata": {}
+}
+```
+
+**Parameters:**
+
+| Parameter    | Type     | Required | Description                                |
+| ------------ | -------- | -------- | ------------------------------------------ |
+| `plan`       | `string` | Yes      | Subscription plan identifier               |
+| `currency`   | `string` | Yes      | Currency code (e.g., "USD", "EUR")         |
+| `email`      | `string` | Yes      | Customer email address                     |
+| `successUrl` | `string` | No       | Redirect URL after successful subscription |
+| `cancelUrl`  | `string` | No       | Redirect URL if subscription is cancelled  |
+| `metadata`   | `object` | No       | Additional metadata object                 |
+
+**Subscription Management Endpoints:**
+
+| Method | Endpoint                           | Description                  |
+| ------ | ---------------------------------- | ---------------------------- |
+| `POST` | `/api/v1/subscriptions/:id/cancel` | Cancel a subscription        |
+| `POST` | `/api/v1/subscriptions/:id/pause`  | Pause a subscription         |
+| `POST` | `/api/v1/subscriptions/:id/resume` | Resume a paused subscription |
+
+---
 
 #### Checkout Sessions
 
-- `POST /api/v1/checkout` - Create a checkout session (payment link)
+**`POST /api/v1/checkout`**
 
-  **Request Body:**
+Create a checkout session (payment link).
 
-  ```json
-  {
-    "amount": 29.99,
-    "plan": "optional_plan_id",
-    "currency": "USD",
-    "email": "customer@example.com",
-    "successUrl": "https://yourapp.com/success",
-    "cancelUrl": "https://yourapp.com/cancel"
-  }
-  ```
+**Request Body:**
+
+```json
+{
+  "amount": 29.99,
+  "plan": "optional_plan_id",
+  "currency": "USD",
+  "email": "customer@example.com",
+  "successUrl": "https://yourapp.com/success",
+  "cancelUrl": "https://yourapp.com/cancel"
+}
+```
+
+**Parameters:**
+
+| Parameter    | Type     | Required    | Description                            |
+| ------------ | -------- | ----------- | -------------------------------------- |
+| `amount`     | `number` | Conditional | Payment amount (required if no plan)   |
+| `plan`       | `string` | Conditional | Plan ID (required if no amount)        |
+| `currency`   | `string` | Yes         | Currency code (e.g., "USD", "EUR")     |
+| `email`      | `string` | Yes         | Customer email address                 |
+| `successUrl` | `string` | No          | Redirect URL after successful checkout |
+| `cancelUrl`  | `string` | No          | Redirect URL if checkout is cancelled  |
+
+---
 
 #### Billing Portal
 
-- `POST /api/v1/portal` - Generate billing portal URL
+**`POST /api/v1/portal`**
 
-  **Request Body:**
+Generate a billing portal URL for customer self-service.
 
-  ```json
-  {
-    "email": "customer@example.com"
-  }
-  ```
+**Request Body:**
+
+```json
+{
+  "email": "customer@example.com"
+}
+```
+
+**Parameters:**
+
+| Parameter | Type     | Required | Description            |
+| --------- | -------- | -------- | ---------------------- |
+| `email`   | `string` | Yes      | Customer email address |
+
+---
 
 ## Service Layer
 
 ### PaymentService
 
-The `PaymentService` class wraps the PayLayer SDK and provides a clean interface for payment operations:
+The `PaymentService` class wraps the PayLayer SDK and provides a clean interface for payment operations.
+
+**Usage Example:**
 
 ```typescript
 import { PaymentService } from "./services/payment.service";
@@ -159,9 +274,23 @@ const subscription = await paymentService.subscribe({
 const portalUrl = await paymentService.portal("customer@example.com");
 ```
 
+**Available Methods:**
+
+- `charge()` — Create a one-time payment
+- `subscribe()` — Create a subscription
+- `checkout()` — Create a checkout session
+- `portal()` — Generate billing portal URL
+- `cancelSubscription()` — Cancel a subscription
+- `pauseSubscription()` — Pause a subscription
+- `resumeSubscription()` — Resume a paused subscription
+
+---
+
 ### WebhookService
 
-The `WebhookService` class handles webhook processing and registers event handlers:
+The `WebhookService` class handles webhook processing and registers event handlers.
+
+**Usage Example:**
 
 ```typescript
 import { WebhookService } from "./services/webhook.service";
@@ -177,45 +306,70 @@ const result = await webhookService.processWebhook(req);
 
 **Registered Event Handlers:**
 
-- `onPaymentSuccess` - Handles successful payments
-- `onPaymentFailed` - Handles failed payments
-- `onSubscriptionCreated` - Handles subscription creation
-- `onSubscriptionUpdated` - Handles subscription updates
-- `onSubscriptionDeleted` - Handles subscription deletion
-- `onSubscriptionCancelled` - Handles subscription cancellation
-- `onSubscriptionPaused` - Handles subscription pauses
-- `onSubscriptionResumed` - Handles subscription resumption
+| Handler                   | Event                    | Description                       |
+| ------------------------- | ------------------------ | --------------------------------- |
+| `onPaymentSuccess`        | `payment.success`        | Handles successful payments       |
+| `onPaymentFailed`         | `payment.failed`         | Handles failed payments           |
+| `onSubscriptionCreated`   | `subscription.created`   | Handles subscription creation     |
+| `onSubscriptionUpdated`   | `subscription.updated`   | Handles subscription updates      |
+| `onSubscriptionDeleted`   | `subscription.deleted`   | Handles subscription deletion     |
+| `onSubscriptionCancelled` | `subscription.cancelled` | Handles subscription cancellation |
+| `onSubscriptionPaused`    | `subscription.paused`    | Handles subscription pauses       |
+| `onSubscriptionResumed`   | `subscription.resumed`   | Handles subscription resumption   |
 
-All event handlers log to the console. You can modify `webhook.service.ts` to add your own business logic (database updates, email notifications, etc.).
+> **Note:** All event handlers log to the console by default. You can modify `webhook.service.ts` to add your own business logic (database updates, email notifications, etc.).
+
+---
 
 ## Webhook Configuration
 
-1. **Event handlers are registered** automatically when the server starts (see `src/index.ts`)
+### Step 1: Event Handler Registration
 
-2. **Configure webhook URL in your provider dashboard:**
-   - **Stripe**: `https://yourdomain.com/api/v1/webhooks/paylayer`
-   - **Paddle**: `https://yourdomain.com/api/v1/webhooks/paylayer`
-   - **PayPal**: `https://yourdomain.com/api/v1/webhooks/paylayer`
-   - **Lemon Squeezy**: `https://yourdomain.com/api/v1/webhooks/paylayer`
-   - **Polar**: `https://yourdomain.com/api/v1/webhooks/paylayer`
+Event handlers are registered automatically when the server starts (see `src/index.ts`). No additional configuration is required.
 
-3. **For local development**, use a tool like [ngrok](https://ngrok.com/) to expose your local server:
-   ```bash
-   ngrok http 9000
-   ```
-   Then use the ngrok URL in your provider's webhook configuration (e.g., `https://your-ngrok-url.ngrok.io/api/v1/webhooks/paylayer`)
+### Step 2: Configure Webhook URL in Provider Dashboard
+
+Configure the following webhook URL in your payment provider dashboard:
+
+```
+https://yourdomain.com/api/v1/webhooks/paylayer
+```
+
+**Supported Providers:**
+
+- **Stripe** — Dashboard → Developers → Webhooks
+- **Paddle** — Dashboard → Developer Tools → Notifications
+- **PayPal** — Dashboard → Apps & Credentials → Webhooks
+- **Lemon Squeezy** — Dashboard → Settings → Webhooks
+- **Polar** — Dashboard → Settings → Webhooks
+
+### Step 3: Local Development Setup
+
+For local development, use a tool like [ngrok](https://ngrok.com/) to expose your local server:
+
+```bash
+ngrok http 9000
+```
+
+Then use the ngrok URL in your provider's webhook configuration:
+
+```
+https://your-ngrok-url.ngrok.io/api/v1/webhooks/paylayer
+```
+
+---
 
 ## Testing
 
 ### Using cURL
 
-**Health Check:**
+#### Health Check
 
 ```bash
 curl http://localhost:9000/health
 ```
 
-**Create a charge:**
+#### Create a Charge
 
 ```bash
 curl -X POST http://localhost:9000/api/v1/charge \
@@ -227,7 +381,7 @@ curl -X POST http://localhost:9000/api/v1/charge \
   }'
 ```
 
-**Create a subscription:**
+#### Create a Subscription
 
 ```bash
 curl -X POST http://localhost:9000/api/v1/subscriptions \
@@ -239,7 +393,7 @@ curl -X POST http://localhost:9000/api/v1/subscriptions \
   }'
 ```
 
-**Create a checkout session:**
+#### Create a Checkout Session
 
 ```bash
 curl -X POST http://localhost:9000/api/v1/checkout \
@@ -253,7 +407,7 @@ curl -X POST http://localhost:9000/api/v1/checkout \
   }'
 ```
 
-**Generate billing portal URL:**
+#### Generate Billing Portal URL
 
 ```bash
 curl -X POST http://localhost:9000/api/v1/portal \
@@ -263,34 +417,77 @@ curl -X POST http://localhost:9000/api/v1/portal \
   }'
 ```
 
-**Cancel a subscription:**
+#### Cancel a Subscription
 
 ```bash
 curl -X POST http://localhost:9000/api/v1/subscriptions/sub_1234567890/cancel
 ```
 
-**Pause a subscription:**
+#### Pause a Subscription
 
 ```bash
 curl -X POST http://localhost:9000/api/v1/subscriptions/sub_1234567890/pause
 ```
 
-**Resume a subscription:**
+#### Resume a Subscription
 
 ```bash
 curl -X POST http://localhost:9000/api/v1/subscriptions/sub_1234567890/resume
 ```
 
+---
+
 ## Development
 
-- **Development mode** (with hot reload): `npm run dev`
-- **Build**: `npm run build`
-- **Production**: `npm start`
+### Available Scripts
+
+| Command         | Description                              |
+| --------------- | ---------------------------------------- |
+| `npm run dev`   | Start development server with hot reload |
+| `npm run build` | Build the application for production     |
+| `npm start`     | Start the production server              |
+
+### Development Workflow
+
+1. **Development Mode** (with hot reload):
+
+   ```bash
+   npm run dev
+   ```
+
+2. **Build for Production**:
+
+   ```bash
+   npm run build
+   ```
+
+3. **Run Production Build**:
+   ```bash
+   npm start
+   ```
+
+---
 
 ## Notes
 
-- The webhook endpoint uses raw body parsing for signature verification
-- Event handlers are registered when the server starts
-- All webhook events are logged to the console for debugging
-- The mock provider is useful for testing without real payment credentials
-- Default port is `9000` (configurable via `PORT` environment variable)
+### Important Information
+
+- **Webhook Signature Verification** — The webhook endpoint uses raw body parsing for signature verification
+- **Event Handler Registration** — Event handlers are registered automatically when the server starts
+- **Debugging** — All webhook events are logged to the console for debugging purposes
+- **Mock Provider** — The mock provider is useful for testing without real payment credentials
+- **Port Configuration** — Default port is `9000`, configurable via `PORT` environment variable
+
+### Environment Variables
+
+Make sure to set the following environment variables in your `.env` file:
+
+- `PAYLAYER_PROVIDER` — Payment provider name
+- Provider-specific API keys (e.g., `STRIPE_SECRET_KEY`, `PADDLE_API_KEY`)
+- `WEBHOOK_SECRET` — Webhook signature verification secret
+
+---
+
+## License
+
+This example application is part of the PayLayer SDK examples.
